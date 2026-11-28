@@ -12,24 +12,25 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="29.4" data-width="1080" data-height="1920">
-      <video id="base" class="clip" src="assets/base.mp4" data-start="0" data-duration="29.4" data-track-index="0"
+    <div id="root" data-composition-id="main" data-start="0" data-duration="27.067" data-width="1080" data-height="1920">
+      <video id="base" class="clip" src="assets/base.mp4" data-start="0" data-duration="27.067" data-track-index="0"
         playsinline data-has-audio="true" data-volume="1"></video>
-      <div id="overlay" data-composition-id="overlay" data-composition-src="compositions/overlay.html" data-start="0" data-duration="29.4"
+      <div id="overlay" data-composition-id="overlay" data-composition-src="compositions/overlay.html" data-start="0" data-duration="27.067"
         data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:2"></div>
     </div>
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
       tl.set("#base", {scale: 1}, 0.0); tl.to("#base", {scale: 1.035, duration: 1.433, ease: "sine.inOut"}, 0.0);
-      tl.set("#base", {scale: 1}, 1.433); tl.to("#base", {scale: 1.035, duration: 6.267, ease: "sine.inOut"}, 1.433);
-      tl.set("#base", {scale: 1}, 7.7); tl.to("#base", {scale: 1.035, duration: 5.467, ease: "sine.inOut"}, 7.7);
-      tl.set("#base", {scale: 1}, 13.167); tl.to("#base", {scale: 1.035, duration: 3.933, ease: "sine.inOut"}, 13.167);
-      tl.set("#base", {scale: 1}, 17.1); tl.to("#base", {scale: 1.035, duration: 3.167, ease: "sine.inOut"}, 17.1);
-      tl.set("#base", {scale: 1}, 20.267); tl.to("#base", {scale: 1.035, duration: 1.5, ease: "sine.inOut"}, 20.267);
-      tl.set("#base", {scale: 1}, 21.767); tl.to("#base", {scale: 1.035, duration: 1.1, ease: "sine.inOut"}, 21.767);
-      tl.set("#base", {scale: 1}, 22.867); tl.to("#base", {scale: 1.035, duration: 3.033, ease: "sine.inOut"}, 22.867);
-      tl.set("#base", {scale: 1}, 25.9); tl.to("#base", {scale: 1.035, duration: 3.5, ease: "sine.inOut"}, 25.9);
+      tl.set("#base", {scale: 1}, 1.433); tl.to("#base", {scale: 1.035, duration: 5.7, ease: "sine.inOut"}, 1.433);
+      tl.set("#base", {scale: 1}, 7.133); tl.to("#base", {scale: 1.035, duration: 5.467, ease: "sine.inOut"}, 7.133);
+      tl.set("#base", {scale: 1}, 12.6); tl.to("#base", {scale: 1.035, duration: 3.933, ease: "sine.inOut"}, 12.6);
+      tl.set("#base", {scale: 1}, 16.533); tl.to("#base", {scale: 1.035, duration: 2.734, ease: "sine.inOut"}, 16.533);
+      tl.set("#base", {scale: 1}, 19.267); tl.to("#base", {scale: 1.035, duration: 0.366, ease: "sine.inOut"}, 19.267);
+      tl.set("#base", {scale: 1}, 19.633); tl.to("#base", {scale: 1.035, duration: 0.5, ease: "sine.inOut"}, 19.633);
+      tl.set("#base", {scale: 1}, 20.133); tl.to("#base", {scale: 1.035, duration: 0.734, ease: "sine.inOut"}, 20.133);
+      tl.set("#base", {scale: 1}, 20.867); tl.to("#base", {scale: 1.035, duration: 2.7, ease: "sine.inOut"}, 20.867);
+      tl.set("#base", {scale: 1}, 23.567); tl.to("#base", {scale: 1.035, duration: 3.5, ease: "sine.inOut"}, 23.567);
       window.__timelines["main"] = tl;
     </script>
   </body>

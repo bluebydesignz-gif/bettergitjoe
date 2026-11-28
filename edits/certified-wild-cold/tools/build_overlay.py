@@ -6,8 +6,8 @@ import json, html, re
 
 E = json.load(open("edl.json")); B = {b["id"]: b for b in E["beats"]}
 W = json.load(open("words.json")); DUR = E["duration"]; esc = html.escape
-FIX = {"and": "in the", "arrange.": "rain."}            # transcriber misheard the last words ("in the rain")
-W = [[FIX.get(w, w) if s > 25.2 else w, s, e] for w, s, e in W]
+FIX = {"and": "in the", "arrange.": "rain.", "range.": "rain.", "range": "rain"}            # transcriber misheard the last words ("in the rain")
+W = [[FIX.get(w, w) if i >= len(W) - 2 else w, s, e] for i, (w, s, e) in enumerate(W)]
 RED, CHROME, HOT, ICE = "#E01B22", "#C9CDD2", "#ff4a50", "#BFE6FF"
 st = lambda k: B[k]["start"]; en = lambda k: B[k]["end"]
 def t_of(word, after=0.0):
