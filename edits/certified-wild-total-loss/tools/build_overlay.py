@@ -50,7 +50,7 @@ css = f"""
       padding: 34px 40px 40px; transform: rotate(-3deg); opacity: 0; box-shadow: 0 30px 70px rgba(0,0,0,.55); }}
     #letter .lh {{ font-family: "Barlow"; font-weight: 800; font-size: 28px; letter-spacing: .18em; color: #7a7a80; border-bottom: 3px solid #e3e0d8;
       padding-bottom: 14px; margin-bottom: 18px; }}
-    #letter .lt {{ font-family: "Barlow"; font-weight: 800; font-size: 42px; line-height: 1.18; }}
+    #letter .lt {{ font-family: "Barlow"; font-weight: 800; font-size: 38px; line-height: 1.18; }}
     #letter .lt span {{ opacity: 0; }}
     #letter .lt span.hl {{ background: linear-gradient(transparent 55%, rgba(224,27,34,.35) 55%); }}
     #cap-stage {{ position: absolute; left: 70px; right: 70px; top: 1290px; height: 0; }}
@@ -75,9 +75,9 @@ body = '    <div id="ov">\n      <div id="veil"></div>\n'
 body += ('      <div class="ttl" id="hk"><div class="s" id="h1">What’s</div><div><span class="r" id="h2">Certified</span><span class="r" id="h3">Wild</span></div><div class="s" id="h4">this week?</div></div>\n')
 for i, k, h, *_ in BANS:
     body += f'      <div class="ban glass" id="{i}"><div class="k">{esc(k.upper())}</div><div class="h">{"<br />".join(h.split("|"))}</div></div>\n'
-LT = ["We’re holding", "your settlement", "until you go pay", "these charges"]
+LT = ["We’re holding", "your settlement", "until you go pay", "these charges.", "We’re not going to release", "what we owe you", "until you go pay", "the body shop."]
 body += ('      <div id="letter"><div class="lh">LETTER FROM THE INSURANCE</div><div class="lt">'
-         + " ".join(f'<span id="lt{j}"{" class=hl" if j in (1, 3) else ""}>{esc(x)}</span>' for j, x in enumerate(LT)) + "</div></div>\n")
+         + " ".join(f'<span id="lt{j}"{" class=hl" if j in (1, 3, 5) else ""}>{esc(x)}</span>{"<br />" if j == 3 else ""}' for j, x in enumerate(LT)) + "</div></div>\n")
 body += ('      <div class="ttl" id="fin"><div class="s" id="f1">Now that is</div><div><span class="r" id="f2">Certified</span><span class="r" id="f3">Wild</span></div></div>\n')
 body += '      <div id="cap-stage">\n'
 js = []; A = lambda s: js.append("      " + s)
@@ -96,9 +96,10 @@ for i, k, h, a, b in BANS:
 # the letter types in on his words
 l0 = st("let1")
 A(f'tl.fromTo("#letter", {{opacity: 0, y: -300, rotation: -12}}, {{opacity: 1, y: 0, rotation: -3, duration: 0.55, ease: "back.out(1.3)"}}, {l0 + 0.1:.2f});')
-for j, wd in enumerate(("holding", "settlement", "until", "these")):
-    A(f'tl.fromTo("#lt{j}", {{opacity: 0}}, {{opacity: 1, duration: 0.2}}, {t_of(wd) - 0.15:.2f});')
-A(f'tl.to("#letter", {{opacity: 0, y: -60, rotation: 4, duration: 0.3, ease: "power2.in"}}, {en("let2") - 0.25:.2f});')
+for j, (wd, aft) in enumerate((("holding", 0), ("settlement", 0), ("until", 0), ("these", 0),
+                               ("not", st("let3")), ("owe", st("let3")), ("until", st("let3")), ("body", st("let3")))):
+    A(f'tl.fromTo("#lt{j}", {{opacity: 0}}, {{opacity: 1, duration: 0.2}}, {t_of(wd, aft) - 0.15:.2f});')
+A(f'tl.to("#letter", {{opacity: 0, y: -60, rotation: 4, duration: 0.3, ease: "power2.in"}}, {en("let3") - 0.25:.2f});')
 # closing slam
 ft = {k: t_of(k, st("end")) for k in ("now", "certified", "wild")}
 A(f'tl.fromTo("#veil", {{opacity: 0}}, {{opacity: 1, duration: 0.3, immediateRender: false}}, {st("end"):.2f});')
@@ -178,6 +179,6 @@ open("hf/index.html", "w").write(f"""<!doctype html>
 </html>
 """)
 json.dump({"title": [hw["what's"] - 0.1, hw["certified"] - 0.1, hw["wild"] - 0.1], "stamp": ft["wild"] - 0.4,
-           "myth": BANS[0][3], "list": st("let1") + 0.1, "rows": [b[3] for b in BANS[1:]] + [t_of(w) - 0.15 for w in ("holding", "until")],
+           "myth": BANS[0][3], "list": st("let1") + 0.1, "rows": [b[3] for b in BANS[1:]] + [t_of(w) - 0.15 for w in ("holding", "until")] + [t_of("not", st("let3")) - 0.15],
            "end": END0}, open("cues.json", "w"), indent=1)
 print(f"overlay: {len(chunks)} caption chunks, {DUR}s")
