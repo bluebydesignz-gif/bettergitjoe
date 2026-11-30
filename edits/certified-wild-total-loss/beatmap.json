@@ -1,0 +1,145 @@
+{
+ "source": "/tmp/claude-0/-home-user-bettergitjoe/ec0793d8-2d21-50ca-aef4-1797794e3797/scratchpad/cw/dl/DJI_150632_869.mp4",
+ "face_keys": [
+  [
+   0,
+   0.53,
+   0.31
+  ],
+  [
+   357,
+   0.53,
+   0.31
+  ]
+ ],
+ "vo": {
+  "file": "/tmp/claude-0/-home-user-bettergitjoe/ec0793d8-2d21-50ca-aef4-1797794e3797/scratchpad/cw/tl/vo/take2.mp3",
+  "trim_start": 0.18,
+  "at": 0.04,
+  "text": "So what's Certified Wild this week?"
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "in": 24.95,
+   "out": 27.25,
+   "zoom": 1.6,
+   "face_y": 0.6,
+   "audio": "mute"
+  },
+  {
+   "id": "man",
+   "in": 27.18,
+   "out": 27.84,
+   "zoom": 1.8,
+   "face_y": 0.36
+  },
+  {
+   "id": "cw1",
+   "in": 33.5,
+   "out": 34.66,
+   "zoom": 1.0,
+   "face_y": 0.36
+  },
+  {
+   "id": "cw2",
+   "in": 35.68,
+   "out": 37.9,
+   "zoom": 1.2,
+   "face_y": 0.36
+  },
+  {
+   "id": "cw3",
+   "in": 38.62,
+   "out": 41.16,
+   "zoom": 1.0,
+   "face_y": 0.36
+  },
+  {
+   "id": "cw4",
+   "in": 42.28,
+   "out": 43.38,
+   "zoom": 1.2,
+   "face_y": 0.36
+  },
+  {
+   "id": "more",
+   "in": 49.98,
+   "out": 52.82,
+   "zoom": 1.0,
+   "face_y": 0.36
+  },
+  {
+   "id": "tx1",
+   "in": 160.98,
+   "out": 161.98,
+   "zoom": 1.2,
+   "face_y": 0.36
+  },
+  {
+   "id": "tx2",
+   "in": 163.62,
+   "out": 167.92,
+   "zoom": 1.0,
+   "face_y": 0.36
+  },
+  {
+   "id": "tx3",
+   "in": 168.5,
+   "out": 170.4,
+   "zoom": 1.2,
+   "face_y": 0.36
+  },
+  {
+   "id": "nl1",
+   "in": 282.34,
+   "out": 284.98,
+   "zoom": 1.0,
+   "face_y": 0.36
+  },
+  {
+   "id": "nl2",
+   "in": 285.7,
+   "out": 288.44,
+   "zoom": 1.2,
+   "face_y": 0.36
+  },
+  {
+   "id": "ded",
+   "in": 296.4,
+   "out": 299.46,
+   "zoom": 1.0,
+   "face_y": 0.36
+  },
+  {
+   "id": "let1",
+   "in": 316.86,
+   "out": 319.18,
+   "zoom": 1.2,
+   "face_y": 0.36
+  },
+  {
+   "id": "let2",
+   "in": 319.78,
+   "out": 323.74,
+   "zoom": 1.0,
+   "face_y": 0.36
+  },
+  {
+   "id": "end",
+   "in": 350.22,
+   "out": 352.76,
+   "zoom": 1.6,
+   "face_y": 0.6
+  },
+  {
+   "id": "tail",
+   "in": 353.8,
+   "out": 356.4,
+   "zoom": 1.0,
+   "face_y": 0.36,
+   "audio": "mute",
+   "hold": 0.6
+  }
+ ]
+}
