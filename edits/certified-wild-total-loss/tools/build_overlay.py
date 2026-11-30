@@ -37,9 +37,9 @@ css = f"""
       border: 2px solid rgba(255,255,255,.43); box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 18px 50px rgba(0,0,0,.35); }}
     #veil {{ position: absolute; left: 0; right: 0; top: 0; height: 900px; opacity: 0;
       background: linear-gradient(180deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,0) 100%); }}
-    .ttl {{ position: absolute; left: 0; right: 0; top: 300px; text-align: center; transform-origin: 50% 0%; }}
-    .ttl .s {{ font-family: "Barlow"; font-weight: 900; font-size: 72px; letter-spacing: .04em; opacity: 0; text-shadow: 0 6px 22px rgba(0,0,0,.6); }}
-    .ttl .r {{ font-family: "BarlowC"; font-weight: 900; font-size: 176px; line-height: .9; text-transform: uppercase; opacity: 0;
+    .ttl {{ position: absolute; left: 0; right: 0; top: 270px; text-align: center; transform-origin: 50% 0%; }}
+    .ttl .s {{ font-family: "Barlow"; font-weight: 900; font-size: 54px; letter-spacing: .04em; opacity: 0; text-shadow: 0 6px 22px rgba(0,0,0,.6); }}
+    .ttl .r {{ display: inline-block; margin: 0 .08em; font-family: "BarlowC"; font-weight: 900; font-size: 128px; line-height: .95; text-transform: uppercase; opacity: 0;
       background: linear-gradient(180deg, #ff3a40 0%, {RED} 55%, #b3121a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
       filter: drop-shadow(0 10px 24px rgba(0,0,0,.6)); }}
     .ban {{ position: absolute; left: 60px; right: 60px; top: 300px; border-radius: 34px; padding: 22px 34px 26px; opacity: 0; }}
@@ -47,11 +47,11 @@ css = f"""
       border-radius: 10px; background: {RED}; margin-bottom: 10px; }}
     .ban .h {{ font-family: "BarlowC"; font-weight: 900; font-size: 70px; line-height: .98; text-transform: uppercase; }}
     .ban .h b {{ color: {HOT}; }}
-    #letter {{ position: absolute; left: 120px; right: 120px; top: 290px; background: #FBFAF6; color: #1c1c1f; border-radius: 10px;
+    #letter {{ position: absolute; left: 140px; right: 140px; top: 270px; background: #FBFAF6; color: #1c1c1f; border-radius: 10px;
       padding: 34px 40px 40px; transform: rotate(-3deg); opacity: 0; box-shadow: 0 30px 70px rgba(0,0,0,.55); }}
     #letter .lh {{ font-family: "Barlow"; font-weight: 800; font-size: 28px; letter-spacing: .18em; color: #7a7a80; border-bottom: 3px solid #e3e0d8;
       padding-bottom: 14px; margin-bottom: 18px; }}
-    #letter .lt {{ font-family: "Barlow"; font-weight: 800; font-size: 50px; line-height: 1.18; }}
+    #letter .lt {{ font-family: "Barlow"; font-weight: 800; font-size: 42px; line-height: 1.18; }}
     #letter .lt span {{ opacity: 0; }}
     #letter .lt span.hl {{ background: linear-gradient(transparent 55%, rgba(224,27,34,.35) 55%); }}
     #cap-stage {{ position: absolute; left: 70px; right: 70px; top: 1200px; height: 0; }}
@@ -73,14 +73,13 @@ BANS = [("b1", "Certified Wild", "Refusing to pay|<b>total loss charges</b>", t_
         ("b3", "Your policy", "No language says you’ll incur|<b>total loss charges</b>", st("nl1") + 0.05, en("nl2")),
         ("b4", "Out of pocket", "The only thing you should pay|<b>your deductible</b>", st("ded") + 0.05, en("ded"))]
 body = '    <div id="ov">\n      <div id="veil"></div>\n'
-body += ('      <div class="ttl" id="hk"><div class="s" id="h1">What’s</div><div class="r" id="h2">Certified</div>'
-         '<div class="r" id="h3">Wild</div><div class="s" id="h4">this week?</div></div>\n')
+body += ('      <div class="ttl" id="hk"><div class="s" id="h1">What’s</div><div><span class="r" id="h2">Certified</span><span class="r" id="h3">Wild</span></div><div class="s" id="h4">this week?</div></div>\n')
 for i, k, h, *_ in BANS:
     body += f'      <div class="ban glass" id="{i}"><div class="k">{esc(k.upper())}</div><div class="h">{"<br />".join(h.split("|"))}</div></div>\n'
 LT = ["We’re holding", "your settlement", "until you go pay", "these charges"]
 body += ('      <div id="letter"><div class="lh">LETTER FROM THE INSURANCE</div><div class="lt">'
          + " ".join(f'<span id="lt{j}"{" class=hl" if j in (1, 3) else ""}>{esc(x)}</span>' for j, x in enumerate(LT)) + "</div></div>\n")
-body += ('      <div class="ttl" id="fin"><div class="s" id="f1">Now that is</div><div class="r" id="f2">Certified</div><div class="r" id="f3">Wild</div></div>\n')
+body += ('      <div class="ttl" id="fin"><div class="s" id="f1">Now that is</div><div><span class="r" id="f2">Certified</span><span class="r" id="f3">Wild</span></div></div>\n')
 body += '      <div id="cap-stage">\n'
 js = []; A = lambda s: js.append("      " + s)
 # hook: series title on the VO's words
@@ -149,8 +148,7 @@ open("hf/compositions/overlay.html", "w").write(f"""<template>
   </script>
 </template>
 """)
-push = [f'      tl.set("#base", {{scale: 1}}, {b["start"]}); tl.to("#base", {{scale: 1.035, duration: {round(b["end"] - b["start"], 3)}, ease: "sine.inOut"}}, {b["start"]});'
-        for b in E["beats"]]
+push = []   # steady frame: no per-shot push-ins (Joe: the zooming throws the video off)
 open("hf/index.html", "w").write(f"""<!doctype html>
 <html lang="en" data-resolution="portrait">
   <head>
