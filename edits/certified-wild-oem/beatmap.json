@@ -1,0 +1,13 @@
+{
+ "source": "/tmp/claude-0/-home-user-bettergitjoe/ec0793d8-2d21-50ca-aef4-1797794e3797/scratchpad/cw/dl/DJI_152554_854.mp4",
+ "face_keys": [[0,0.55,0.34],[36,0.55,0.34]],
+ "beats": [
+  {"id":"hook","in":20.0,"out":22.82,"zoom":1.35,"face_y":0.60},
+  {"id":"word","in":23.27,"out":25.5,"zoom":1.2,"face_y":0.60},
+  {"id":"orig","in":25.9,"out":27.96,"zoom":1.5,"face_y":0.62},
+  {"id":"made","in":28.46,"out":30.4,"zoom":1.35,"face_y":0.60},
+  {"id":"that","in":31.2,"out":31.8,"zoom":1.0,"face_y":0.36},
+  {"id":"mean","in":32.3,"out":33.62,"zoom":1.2,"face_y":0.36},
+  {"id":"tail","in":33.7,"out":35.3,"zoom":1.0,"face_y":0.36,"audio":"mute","hold":1.9}
+ ]
+}

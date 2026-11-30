@@ -1,0 +1,102 @@
+<template>
+  <style>
+    @font-face { font-family: "Barlow"; font-weight: 900; src: url("assets/fonts/Barlow-Black.ttf"); }
+    @font-face { font-family: "Barlow"; font-weight: 800; src: url("assets/fonts/Barlow-ExtraBold.ttf"); }
+    @font-face { font-family: "Barlow"; font-weight: 700; src: url("assets/fonts/Barlow-Bold.ttf"); }
+    @font-face { font-family: "BarlowC"; font-weight: 900; src: url("assets/fonts/BarlowCondensed-Black.ttf"); }
+    #ov { position: absolute; inset: 0; color: #fff; overflow: hidden; }
+    .glass { background: rgba(11,11,12,.6); backdrop-filter: blur(24px) saturate(1.45); -webkit-backdrop-filter: blur(24px) saturate(1.45);
+      border: 2px solid rgba(255,255,255,.43); box-shadow: inset 0 2px 0 rgba(255,255,255,.28), 0 18px 50px rgba(0,0,0,.35); }
+    #title { position: absolute; left: 0; right: 0; top: 300px; text-align: center; transform-origin: 50% 0%; }
+    #t1 { display: inline-flex; align-items: center; gap: 18px; font-family: "Barlow"; font-weight: 900; font-size: 42px; letter-spacing: .16em; white-space: nowrap; opacity: 0; }
+    #t1 i { display: block; width: 50px; height: 6px; background: #E01B22; border-radius: 4px; }
+    .big { font-family: "BarlowC"; font-weight: 900; line-height: .88; text-transform: uppercase; opacity: 0; }
+    #t2 { font-size: 140px; margin-top: 8px; color: #fff; text-shadow: 0 10px 30px rgba(0,0,0,.6); }
+    
+    #badge { position: absolute; top: 255px; left: 0; right: 0; margin: 0 auto; width: fit-content; display: flex; align-items: center;
+      gap: 16px; padding: 14px 30px 14px 22px; border-radius: 999px; white-space: nowrap; opacity: 0; }
+    #badge.glass { background: rgba(11,11,12,.72); }
+    #badge img { height: 46px; }
+    #badge span { font-family: "Barlow"; font-weight: 900; font-size: 32px; letter-spacing: .05em; }
+    #badge b { color: #ff6a70; }
+    #oem { position: absolute; left: 0; right: 0; top: 320px; display: flex; justify-content: center; gap: 8px; }
+    .col { width: 312px; display: flex; flex-direction: column; align-items: center; opacity: 0; }
+    .col .L { font-family: "BarlowC"; font-weight: 900; font-size: 220px; line-height: .85; color: #fff;
+      text-shadow: 0 10px 34px rgba(0,0,0,.6); }
+    .col .wd { font-family: "Barlow"; font-weight: 900; font-size: 36px; letter-spacing: .04em; padding: 8px 14px 6px; white-space: nowrap; border-radius: 14px;
+      background: #E01B22; box-shadow: 0 8px 22px rgba(224,27,34,.45); opacity: 0; margin-top: 10px; }
+    #cap-stage { position: absolute; left: 70px; right: 70px; top: 1200px; height: 0; }
+    .cap { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: center; opacity: 0; }
+    .cap .glass { padding: 16px 34px 18px; border-radius: 30px; font-family: "Barlow"; font-weight: 900; font-size: 66px;
+      line-height: 1.05; text-transform: uppercase; white-space: nowrap; }
+    .cap .w { display: inline-block; margin: 0 .12em; }
+    #endcard { position: absolute; left: 70px; right: 70px; top: 760px; border-radius: 44px; padding: 34px 40px 36px; text-align: center; opacity: 0; }
+    #endcard img { width: 400px; height: auto; display: block; margin: 0 auto 10px; }
+    #endcard .e { opacity: 0; }
+    #e1 { font-family: "Barlow"; font-weight: 700; font-size: 38px; }
+    #e2 { font-family: "BarlowC"; font-weight: 900; font-size: 98px; line-height: .95; color: #ff4a50; }
+    #e3 { font-family: "Barlow"; font-weight: 800; font-size: 36px; letter-spacing: .08em; margin-top: 8px; }
+    #e4 { font-family: "Barlow"; font-weight: 800; font-size: 28px; letter-spacing: .14em; color: #C9CDD2; margin-top: 12px; }
+  </style>
+  <div id="root" data-composition-id="overlay" data-width="1080" data-height="1920">
+    <div id="ov">
+      <div id="title"><div id="t1"><i></i>A LOT OF TIMES YOU HEAR<i></i></div><div id="t2" class="big">Body Shop Guys</div></div>
+      <div id="badge" class="glass"><img src="assets/mark.png" alt="" /><span>WHAT'S <b>CERTIFIED WILD</b> THIS WEEK?</span></div>
+      <div id="oem">
+        <div class="col" id="cO"><div class="L">O</div><div class="wd" id="wO">ORIGINAL</div></div>
+        <div class="col" id="cE"><div class="L">E</div><div class="wd" id="wE">EQUIPMENT</div></div>
+        <div class="col" id="cM"><div class="L">M</div><div class="wd" id="wM">MANUFACTURER</div></div>
+      </div>
+      <div id="cap-stage">
+        <div id="cap-0" class="cap"><div class="glass"><span class="w" id="c0w0">That&#x27;s</span><span class="w" id="c0w1">what</span></div></div>
+        <div id="cap-1" class="cap"><div class="glass"><span class="w" id="c1w0">the</span></div></div>
+        <div id="cap-2" class="cap"><div class="glass"><span class="w" id="c2w0">meaning</span><span class="w" id="c2w1">of</span><span class="w" id="c2w2">OEM</span><span class="w" id="c2w3">is</span></div></div>
+      </div>
+      <div id="endcard" class="glass">
+        <img id="e0" class="e" src="assets/logo.png" alt="Certified Collision Center" />
+        <div id="e1" class="e">Visit our website for a</div>
+        <div id="e2" class="e">FREE ESTIMATE</div>
+        <div id="e3" class="e">CERTIFIEDCOLLISIONSA.COM</div>
+        <div id="e4" class="e">BANDERA · HUEBNER · KIRBY</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#t1", {opacity: 0, y: 38, filter: "blur(14px)"}, {opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "cubic.out"}, 0.05);
+      tl.fromTo("#t2", {opacity: 0, y: 44, scale: 1.22, filter: "blur(18px)"}, {opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.45, ease: "cubic.out"}, 1.14);
+      tl.to("#title", {y: -130, scale: 0.36, opacity: 0, duration: 0.4, ease: "power3.in"}, 2.73);
+      tl.fromTo("#cO", {opacity: 0, scale: 2.2, y: -40}, {opacity: 1, scale: 1, y: 0, duration: 0.32, ease: "power4.in"}, 4.16);
+      tl.fromTo("#cE", {opacity: 0, scale: 2.2, y: -40}, {opacity: 1, scale: 1, y: 0, duration: 0.32, ease: "power4.in"}, 4.24);
+      tl.fromTo("#cM", {opacity: 0, scale: 2.2, y: -40}, {opacity: 1, scale: 1, y: 0, duration: 0.32, ease: "power4.in"}, 4.32);
+      tl.fromTo("#oem", {x: 0}, {keyframes: [{x: -10}, {x: 9}, {x: -5}, {x: 0}], duration: 0.24, ease: "none"}, 4.58);
+      tl.fromTo("#wO", {opacity: 0, y: -20, scale: 0.6}, {opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2.6)"}, 5.95);
+      tl.fromTo("#wE", {opacity: 0, y: -20, scale: 0.6}, {opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2.6)"}, 6.39);
+      tl.fromTo("#wM", {opacity: 0, y: -20, scale: 0.6}, {opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2.6)"}, 8.49);
+      tl.to("#oem", {opacity: 0, y: -40, duration: 0.3, ease: "power2.in"}, 9.12);
+      tl.fromTo("#badge", {opacity: 0, y: -30}, {opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)"}, 9.37);
+      tl.to("#badge", {opacity: 0, y: -24, duration: 0.25, ease: "power2.in"}, 10.90);
+      tl.fromTo("#cap-0", {opacity: 0, scale: 0.86, y: 22}, {opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "back.out(2.4)"}, 9.14);
+      tl.set("#c0w0", {color: "#FF2129"}, 9.18); tl.set("#c0w0", {color: "#ffffff"}, 9.40);
+      tl.set("#c0w1", {color: "#FF2129"}, 9.40); tl.set("#c0w1", {color: "#ffffff"}, 9.62);
+      tl.to("#cap-0", {opacity: 0, duration: 0.1}, 9.46); tl.set("#cap-0", {visibility: "hidden"}, 9.56);
+      tl.fromTo("#cap-1", {opacity: 0, scale: 0.86, y: 22}, {opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "back.out(2.4)"}, 9.58);
+      tl.set("#c1w0", {color: "#FF2129"}, 9.62); tl.set("#c1w0", {color: "#ffffff"}, 9.82);
+      tl.to("#cap-1", {opacity: 0, duration: 0.1}, 9.66); tl.set("#cap-1", {visibility: "hidden"}, 9.76);
+      tl.fromTo("#cap-2", {opacity: 0, scale: 0.86, y: 22}, {opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "back.out(2.4)"}, 9.78);
+      tl.set("#c2w0", {color: "#FF2129"}, 9.82); tl.set("#c2w0", {color: "#ffffff"}, 10.08);
+      tl.set("#c2w1", {color: "#FF2129"}, 10.08); tl.set("#c2w1", {color: "#ffffff"}, 10.32);
+      tl.set("#c2w2", {color: "#FF2129"}, 10.32); tl.set("#c2w2", {color: "#ffffff"}, 10.74);
+      tl.set("#c2w3", {color: "#FF2129"}, 10.74); tl.set("#c2w3", {color: "#ffffff"}, 10.98);
+      tl.to("#cap-2", {opacity: 0, duration: 0.1}, 10.85); tl.set("#cap-2", {visibility: "hidden"}, 10.95);
+      tl.fromTo("#endcard", {opacity: 0, y: 260}, {opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.4)"}, 11.05);
+      tl.fromTo("#e0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.4, ease: "cubic.out"}, 11.30);
+      tl.fromTo("#e1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.4, ease: "cubic.out"}, 11.41);
+      tl.fromTo("#e2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.4, ease: "cubic.out"}, 11.52);
+      tl.fromTo("#e3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.4, ease: "cubic.out"}, 11.63);
+      tl.fromTo("#e4", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.4, ease: "cubic.out"}, 11.74);
+      window.__timelines["overlay"] = tl;
+    })();
+  </script>
+</template>
