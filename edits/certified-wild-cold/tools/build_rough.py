@@ -6,12 +6,17 @@ SR=48000; FPS=30
 bm=json.load(open(sys.argv[1])); src=bm['source']; os.makedirs('rough',exist_ok=True)
 def run(c): subprocess.run(c,check=True)
 def pcm(cmd): return np.frombuffer(subprocess.run(cmd,capture_output=True,check=True).stdout,np.float32)
-clean='rough/clean_full.wav'
-run(['ffmpeg','-v','error','-y','-i',src,'-ac','1','-ar',str(SR),'-af',
-     'highpass=f=80,afftdn=nr=12:nf=-42:tn=1,equalizer=f=250:t=q:w=1.2:g=-2.5,'
-     'equalizer=f=3500:t=q:w=1.4:g=4,highshelf=f=8000:g=2.5,'
-     'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2',clean])
-A=pcm(['ffmpeg','-v','error','-i',clean,'-f','f32le','-'])
+_cache={}
+def cleaned(path):
+    # voice cleanup on a whole source (no gate: gates clip word endings); a beat may name its own "src"
+    if path not in _cache:
+        clean=f'rough/clean_{len(_cache)}.wav'
+        run(['ffmpeg','-v','error','-y','-i',path,'-ac','1','-ar',str(SR),'-af',
+             'highpass=f=80,afftdn=nr=12:nf=-42:tn=1,equalizer=f=250:t=q:w=1.2:g=-2.5,'
+             'equalizer=f=3500:t=q:w=1.4:g=4,highshelf=f=8000:g=2.5,'
+             'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2',clean])
+        _cache[path]=pcm(['ffmpeg','-v','error','-i',clean,'-f','f32le','-'])
+    return _cache[path]
 keys=np.array(bm['face_keys'])
 def face(t): return np.interp(t,keys[:,0],keys[:,1]),np.interp(t,keys[:,0],keys[:,2])
 W,H=2160,3840
@@ -24,8 +29,8 @@ for i,b in enumerate(bm['beats']):
     if 'center' in b: fx,fy=b['center']; cx,cy=fx*W,fy*H; top=cy-ch/2
     else: fx,fy=face((t0+t1)/2); cx=fx*W; top=fy*H-b.get('face_y',0.32)*ch
     x=int(min(max(cx-cw/2,0),W-cw))//2*2; y=int(min(max(top,0),H-ch))//2*2
-    seg=f'rough/seg{i:02d}.mp4'
-    run(['ffmpeg','-v','error','-y','-ss',f'{t0:.3f}','-i',src,'-frames:v',str(nfr),'-an',
+    seg=f'rough/seg{i:02d}.mp4'; bsrc=b.get('src',src); A=cleaned(bsrc)
+    run(['ffmpeg','-v','error','-y','-ss',f'{t0:.3f}','-i',bsrc,'-frames:v',str(nfr),'-an',
          '-vf',f'crop={cw}:{ch}:{x}:{y},scale=1080:1920:flags=lanczos,fps={FPS},setsar=1,tpad=stop_mode=clone:stop_duration={hold+0.5}',
          '-c:v','libx264','-preset','fast','-crf','14','-pix_fmt','yuv420p',seg])
     parts.append(seg)

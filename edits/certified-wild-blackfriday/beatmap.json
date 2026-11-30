@@ -71,14 +71,12 @@
   },
   {
    "id": "tail",
-   "in": 9.0,
-   "out": 12.4,
-   "zoom": 1.0,
-   "center": [
-    0.5,
-    0.5
-   ],
-   "audio": "mute"
+   "in": 47.65,
+   "out": 47.7,
+   "zoom": 1.2,
+   "audio": "mute",
+   "hold": 3.35,
+   "face_y": 0.36
   }
  ]
 }
