@@ -31,7 +31,7 @@ for i,b in enumerate(bm['beats']):
     x=int(min(max(cx-cw/2,0),W-cw))//2*2; y=int(min(max(top,0),H-ch))//2*2
     seg=f'rough/seg{i:02d}.mp4'; bsrc=b.get('src',src); A=cleaned(bsrc)
     run(['ffmpeg','-v','error','-y','-ss',f'{t0:.3f}','-i',bsrc,'-frames:v',str(nfr),'-an',
-         '-vf',f'crop={cw}:{ch}:{x}:{y},scale=1080:1920:flags=lanczos,fps={FPS},setsar=1,tpad=stop_mode=clone:stop_duration={hold+0.5}',
+         '-vf',f'crop={cw}:{ch}:{x}:{y},scale=1080:1920:flags=lanczos,fps={FPS},setsar=1,trim=end_frame={nsrc},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={hold+0.5}',
          '-c:v','libx264','-preset','fast','-crf','14','-pix_fmt','yuv420p',seg])
     parts.append(seg)
     n=int(round(dur*SR)); s=int(t0*SR); ns=int(round(nsrc/FPS*SR)); a=A[s:s+ns].copy()
