@@ -86,8 +86,34 @@ CARDS = [  # id, html, start, end, top
     ("t2", '<div class="q">“Can you<br/>fix it?”</div>', starts["c1"] + 0.1, starts["d"] - 0.05, 230),
     ("t3", '<div class="s2">Bruce’s professional opinion:</div>', starts["d"] + 0.1, starts["e"] - 0.05, 230),
     ("t4", '<div class="h red">TOTAL LOSS</div>', starts["e"] + 0.15, starts["f"] - 0.05, 300),
-    ("t5", '<div class="s2">And so, Bruce bids it farewell.</div>', starts["f"] + 0.1, END_START - 0.05, 1380),   # low, clear of his face
 ]
+
+# spoken captions, synced to the narration (word times from vo.mp3); *word* = highlighted
+VO_SPLIT, VO_A_AT = 19.0, 0.3                       # narration up to "farewell" plays from 0.3 s
+VO_B_FROM, VO_B_AT = 19.05, END_START + 0.25         # the closer plays on the end card
+def vt(s): return s + VO_A_AT if s < VO_SPLIT else s - VO_B_FROM + VO_B_AT
+CAPS = [  # (text, vo start, vo end)
+    ("Here, in the wilds of *Kirby*,", 0.00, 2.40),
+    ("we find *Bruce*,", 2.76, 4.05),
+    ("head of *damage inspection*.", 4.26, 6.10),
+    ("A customer approaches", 6.38, 7.40),
+    ("with a simple question.", 7.40, 9.30),
+    ("“Can you *fix it?*”", 9.52, 10.60),
+    ("Bruce considers the *evidence*", 10.78, 12.22),
+    ("and delivers his", 12.22, 13.46),
+    ("*professional opinion*.", 13.46, 15.00),
+    ("*Total loss.*", 15.24, 16.40),
+    ("And so, *Bruce*", 16.62, 17.84),
+    ("bids it *farewell*.", 17.84, 18.95),
+    ("Can we *fix yours?*", 19.28, 20.50),
+    ("Bring it in", 20.64, 21.10),
+    ("for a *free estimate*.", 21.10, 22.20),
+    ("Bruce will be *supervising*.", 22.40, 24.10),
+]
+CAP_TOP = 1470                                        # the empty band at the bottom, above Instagram's buttons
+def cap_html(txt):
+    parts = txt.split("*")
+    return "".join(f'<span class="hl">{p}</span>' if i % 2 else p for i, p in enumerate(parts))
 CSS = f"""
 @font-face{{font-family:B;font-weight:900;src:url(file://{ASSETS}/fonts/Barlow-Black.ttf)}}
 @font-face{{font-family:B;font-weight:800;src:url(file://{ASSETS}/fonts/Barlow-ExtraBold.ttf)}}
@@ -102,6 +128,9 @@ CSS = f"""
      background:rgba(20,2,3,.55);border:2px solid rgba(255,255,255,.25)}}
 .q{{display:inline-block;font-family:B;font-weight:900;font-size:86px;line-height:1.05;padding:26px 44px 22px;border-radius:30px;
     background:rgba(255,255,255,.94);color:#141414;text-shadow:none;box-shadow:0 20px 60px rgba(0,0,0,.45)}}
+.cap{{display:inline-block;max-width:940px;font-family:B;font-weight:900;font-size:62px;line-height:1.12;padding:14px 30px 12px;
+      border-radius:18px;background:rgba(10,2,3,.62);text-shadow:0 3px 10px rgba(0,0,0,.6)}}
+.cap .hl{{color:#ff4b52}}
 .end{{position:absolute;inset:0;background:radial-gradient(ellipse 800px 900px at 50% 45%,#b3121b,#4a0508 70%,#140203)}}
 .end img{{display:block;width:420px;margin:0 auto}}
 """
@@ -115,16 +144,21 @@ END_HTML = f"""<div class="end"><div class="wrap" style="top:560px">
 </div></div>"""
 pages = {cid: f'<div class="wrap" style="top:{top}px">{html}</div>' for cid, html, a, b, top in CARDS}
 pages["end"] = END_HTML
+for j, (txt, s, e) in enumerate(CAPS):
+    pages[f"cap{j:02d}"] = f'<div class="wrap" style="top:{CAP_TOP}px"><div class="cap">{cap_html(txt)}</div></div>'
 json.dump({k: f"<html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{v}</body></html>" for k, v in pages.items()},
           open(f"{WK}/pages.json", "w"))
 run(["node", f"{HERE}/shoot.js", f"{WK}/pages.json", WK])
 
 inputs, chains, last = ["-i", f"{WK}/base.mp4"], [], "[0]"
-items = [(cid, a, b) for cid, _, a, b, _ in CARDS] + [("end", END_START, DUR)]
-for i, (cid, a, b) in enumerate(items, 1):
+items = [(cid, a, b, 0.18) for cid, _, a, b, _ in CARDS] + [("end", END_START, DUR, 0.18)]
+for j, (txt, s, e) in enumerate(CAPS):                 # captions sit on top of everything, quick 60 ms fades
+    nxt_s = vt(CAPS[j + 1][1]) if j + 1 < len(CAPS) else DUR
+    items.append((f"cap{j:02d}", vt(s), min(vt(e) + 0.15, nxt_s, DUR), 0.06))
+for i, (cid, a, b, fd) in enumerate(items, 1):
     d = b - a
     inputs += ["-loop", "1", "-t", f"{d:.3f}", "-i", f"{WK}/{cid}.png"]
-    chains.append(f"[{i}]format=rgba,fade=in:st=0:d=0.18:alpha=1,fade=out:st={max(d - 0.18, 0):.3f}:d=0.18:alpha=1,"
+    chains.append(f"[{i}]format=rgba,fade=in:st=0:d={fd}:alpha=1,fade=out:st={max(d - fd, 0):.3f}:d={fd}:alpha=1,"
                   f"setpts=PTS+{a:.3f}/TB[o{i}]")
     nxt = f"[v{i}]"
     chains.append(f"{last}[o{i}]overlay=0:0:eof_action=pass{nxt}"); last = nxt
