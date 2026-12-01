@@ -23,6 +23,16 @@ def vclip(name, t0, dur):
          f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},{GRADE},setsar=1",
          *COMMON, f"{WK}/{name}.mp4"])
 
+def sclip(name, t, dur, z1=1.12):
+    # hold one sharp frame of the phone video with a slow push-in (the door footage after it is out of focus)
+    still = f"{WK}/{name}_still.png"
+    run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", VID, "-frames:v", "1",
+         "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}", still])
+    n = int(dur * FPS)
+    run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", str(dur), "-i", still, "-vf",
+         f"scale=2160:3840,zoompan=z='1+({z1}-1)*on/{n}':x='(iw-iw/zoom)*0.6':y='(ih-ih/zoom)*0.3':d={n}:s={W}x{H}:fps={FPS},"
+         f"{GRADE},setsar=1,trim=duration={dur}", *COMMON, f"{WK}/{name}.mp4"])
+
 def pclip(name, img, dur, z0=1.0, z1=1.08, fx=0.5, fy=0.5):
     # landscape photo: blurred fill behind, the photo large in the middle with a slow push-in
     n = int(dur * FPS)
@@ -44,11 +54,12 @@ SHOTS = [
     ("c5", "p", ("IMG_0171.jpg", 1.0, 1.12, 0.6, 0.5), 0.9),
     ("d", "v", (12.9,), 2.6),                     # the patch: "Can we fix it? No, it's f**ked."
     ("e", "p", ("IMG_0181.jpg", 1.0, 1.08, 0.5, 0.6), 1.9),   # towed out
-    ("f", "v", (17.4,), 1.6),                     # Bruce watching it go
+    ("f", "s", (16.5,), 1.8),                     # Bruce gazing out the door, held sharp frame
 ]
 segs = []
 for sid, kind, a, d in SHOTS:
     if kind == "v": vclip(sid, a[0], d)
+    elif kind == "s": sclip(sid, a[0], d)
     else: pclip(sid, f"{M}/{a[0]}", d, *a[1:])
     segs.append(f"{WK}/{sid}.mp4")
 starts, t = {}, 0.0
@@ -66,7 +77,7 @@ CARDS = [  # id, html, start, end, top
     ("t2", '<div class="q">“Can you guys<br/>fix it?”</div>', starts["c1"] + 0.1, starts["d"] - 0.05, 230),
     ("t3", '<div class="s2">Bruce’s professional opinion:</div>', starts["d"] + 0.1, starts["e"] - 0.05, 230),
     ("t4", '<div class="h red">TOTAL LOSS</div>', starts["e"] + 0.15, starts["f"] - 0.05, 300),
-    ("t5", '<div class="s2">Bruce, saying goodbye.</div>', starts["f"] + 0.1, END_START - 0.05, 300),
+    ("t5", '<div class="s2">Bruce, saying goodbye.</div>', starts["f"] + 0.1, END_START - 0.05, 1380),   # low, clear of his face
 ]
 CSS = f"""
 @font-face{{font-family:B;font-weight:900;src:url(file://{ASSETS}/fonts/Barlow-Black.ttf)}}
