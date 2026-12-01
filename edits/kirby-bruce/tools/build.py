@@ -33,6 +33,12 @@ def sclip(name, t, dur, z1=1.12):
          f"scale=2160:3840,zoompan=z='1+({z1}-1)*on/{n}':x='(iw-iw/zoom)*0.6':y='(ih-ih/zoom)*0.3':d={n}:s={W}x{H}:fps={FPS},"
          f"{GRADE},setsar=1,trim=duration={dur}", *COMMON, f"{WK}/{name}.mp4"])
 
+def aiclip(name, path, t0, dur):
+    # AI-animated goodbye (Veo 3.1 Lite from a real still of Bruce): vertical picture sits pillarboxed in a 1280x720 frame
+    run(["ffmpeg", "-v", "error", "-y", "-ss", str(t0), "-t", str(dur), "-i", path, "-vf",
+         f"crop=400:712:440:4,scale={W}:{H}:flags=lanczos,unsharp=5:5:0.6,fps={FPS},{GRADE},setsar=1",
+         *COMMON, f"{WK}/{name}.mp4"])
+
 def pclip(name, img, dur, z0=1.0, z1=1.08, fx=0.5, fy=0.5):
     # landscape photo: blurred fill behind, the photo large in the middle with a slow push-in
     n = int(dur * FPS)
@@ -54,12 +60,14 @@ SHOTS = [
     ("c5", "p", ("IMG_0171.jpg", 1.0, 1.12, 0.6, 0.5), 0.9),
     ("d", "v", (12.9,), 2.6),                     # the patch: "Can we fix it? No, it's f**ked."
     ("e", "p", ("IMG_0181.jpg", 1.0, 1.08, 0.5, 0.6), 1.9),   # towed out
-    ("f", "s", (16.5,), 1.8),                     # Bruce gazing out the door, held sharp frame
+    ("f", "ai", ("bruce_goodbye_ai.mp4", 3.2), 4.7),   # Bruce waves a paw, then barks (AI-animated from his real photo)
 ]
+AI_T0 = 3.2; BARK_AT_AI = 6.68                    # his mouth opens at 6.68 s of the AI clip
 segs = []
 for sid, kind, a, d in SHOTS:
     if kind == "v": vclip(sid, a[0], d)
     elif kind == "s": sclip(sid, a[0], d)
+    elif kind == "ai": aiclip(sid, f"{M}/{a[0]}", a[1], d)
     else: pclip(sid, f"{M}/{a[0]}", d, *a[1:])
     segs.append(f"{WK}/{sid}.mp4")
 starts, t = {}, 0.0
@@ -119,8 +127,13 @@ for i, (cid, a, b) in enumerate(items, 1):
                   f"setpts=PTS+{a:.3f}/TB[o{i}]")
     nxt = f"[v{i}]"
     chains.append(f"{last}[o{i}]overlay=0:0:eof_action=pass{nxt}"); last = nxt
-inputs += ["-f", "lavfi", "-t", f"{DUR}", "-i", "anullsrc=r=48000:cl=stereo"]   # silent track: add a sound in Instagram
+# audio: silence except Bruce's bark on the AI clip (add a trending sound in Instagram on top)
+bark_at = starts["f"] + (BARK_AT_AI - AI_T0)
+inputs += ["-f", "lavfi", "-t", f"{DUR}", "-i", "anullsrc=r=48000:cl=stereo", "-i", f"{M}/bark.mp3"]
+na = len(items) + 1
+chains.append(f"[{na + 1}]atrim=0:0.62,afade=t=out:st=0.55:d=0.07,aresample=48000,aformat=channel_layouts=stereo,"
+              f"volume=1.6,adelay={int(bark_at * 1000)}|{int(bark_at * 1000)}[bk];[{na}][bk]amix=inputs=2:duration=first:normalize=0[aout]")
 run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains), "-map", last,
-     "-map", f"{len(items) + 1}:a", "-t", f"{DUR}", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p",
+     "-map", "[aout]", "-t", f"{DUR}", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p",
      "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", OUT])
 print("built", OUT, DUR, "s")
