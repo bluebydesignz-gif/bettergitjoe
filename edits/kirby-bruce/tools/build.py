@@ -51,15 +51,16 @@ def pclip(name, img, dur, z0=1.0, z1=1.08, fx=0.5, fy=0.5):
 
 # (id, kind, args, duration)
 SHOTS = [
-    ("a", "v", (0.3,), 2.2),                      # Bruce, face on
-    ("b", "v", (5.0,), 1.2),                      # collar tag: Bruce Lil Wayne, Certified Collision Center
-    ("c1", "p", ("IMG_0163.jpg", 1.0, 1.10, 0.5, 0.4), 1.0),
-    ("c2", "p", ("IMG_0168.jpg", 1.0, 1.10, 0.5, 0.5), 1.0),
-    ("c3", "p", ("IMG_0169.jpg", 1.05, 1.18, 0.4, 0.5), 1.0),
-    ("c4", "p", ("IMG_0170.jpg", 1.0, 1.10, 0.3, 0.5), 1.0),
-    ("c5", "p", ("IMG_0171.jpg", 1.0, 1.12, 0.6, 0.5), 0.9),
-    ("d", "v", (12.9,), 2.6),                     # the patch: "Can we fix it? No, it's f**ked."
-    ("e", "p", ("IMG_0181.jpg", 1.0, 1.08, 0.5, 0.6), 1.9),   # towed out
+    # timed to the narration (vo.mp3, David - British Documentary, ElevenLabs v4)
+    ("a", "v", (0.3,), 3.2),                      # Bruce, face on      | "Here, in the wilds of Kirby, we find Bruce,
+    ("b", "v", (4.6,), 2.6),                      # collar tag           |  head of damage inspection."
+    ("c1", "p", ("IMG_0163.jpg", 1.0, 1.10, 0.5, 0.4), 1.05),   #         | "A customer approaches with a simple question.
+    ("c2", "p", ("IMG_0168.jpg", 1.0, 1.10, 0.5, 0.5), 1.05),
+    ("c3", "p", ("IMG_0169.jpg", 1.05, 1.18, 0.4, 0.5), 1.05),
+    ("c4", "p", ("IMG_0170.jpg", 1.0, 1.10, 0.3, 0.5), 1.05),
+    ("c5", "p", ("IMG_0171.jpg", 1.0, 1.12, 0.6, 0.5), 1.05),   #         |  Can you fix it?"
+    ("d", "v", (12.3,), 4.0),                     # the patch           | "Bruce considers the evidence... professional opinion."
+    ("e", "p", ("IMG_0181.jpg", 1.0, 1.08, 0.5, 0.6), 2.2),    # towed   | "Total loss."
     ("f", "ai", ("bruce_goodbye_ai.mp4", 3.2), 4.7),   # Bruce waves a paw, then barks (AI-animated from his real photo)
 ]
 AI_T0 = 3.2; BARK_AT_AI = 6.68                    # his mouth opens at 6.68 s of the AI clip
@@ -72,7 +73,7 @@ for sid, kind, a, d in SHOTS:
     segs.append(f"{WK}/{sid}.mp4")
 starts, t = {}, 0.0
 for (sid, _, _, d) in SHOTS: starts[sid] = round(t, 3); t += d
-END_START, END_DUR = t, 2.6
+END_START, END_DUR = t, 6.3
 DUR = round(t + END_DUR, 3)
 with open(f"{WK}/list.txt", "w") as f:
     for s in segs: f.write(f"file '{s}'\n")
@@ -82,10 +83,10 @@ run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{WK}/l
 # text cards as transparent PNGs (Barlow, brand reds), shown with fades
 CARDS = [  # id, html, start, end, top
     ("t1", '<div class="k">MEET</div><div class="h">BRUCE</div><div class="s">Head of damage inspection<br/>Certified Collision · Kirby</div>', 0.25, starts["b"] + 1.1, 260),
-    ("t2", '<div class="q">“Can you guys<br/>fix it?”</div>', starts["c1"] + 0.1, starts["d"] - 0.05, 230),
+    ("t2", '<div class="q">“Can you<br/>fix it?”</div>', starts["c1"] + 0.1, starts["d"] - 0.05, 230),
     ("t3", '<div class="s2">Bruce’s professional opinion:</div>', starts["d"] + 0.1, starts["e"] - 0.05, 230),
     ("t4", '<div class="h red">TOTAL LOSS</div>', starts["e"] + 0.15, starts["f"] - 0.05, 300),
-    ("t5", '<div class="s2">Bruce, saying goodbye.</div>', starts["f"] + 0.1, END_START - 0.05, 1380),   # low, clear of his face
+    ("t5", '<div class="s2">And so, Bruce bids it farewell.</div>', starts["f"] + 0.1, END_START - 0.05, 1380),   # low, clear of his face
 ]
 CSS = f"""
 @font-face{{font-family:B;font-weight:900;src:url(file://{ASSETS}/fonts/Barlow-Black.ttf)}}
@@ -107,7 +108,7 @@ CSS = f"""
 END_HTML = f"""<div class="end"><div class="wrap" style="top:560px">
 <img src="file://{ASSETS}/logo.png"/>
 <div style="font-family:B;font-weight:900;font-size:64px;margin-top:40px">Can we fix yours?</div>
-<div style="font-family:B;font-weight:800;font-size:40px;margin-top:10px;opacity:.9">Bruce says bring it in.</div>
+<div style="font-family:B;font-weight:800;font-size:40px;margin-top:10px;opacity:.9">Bruce will be supervising.</div>
 <div style="font-family:BC;font-size:120px;margin-top:40px;color:#fff">FREE ESTIMATE</div>
 <div style="font-family:B;font-weight:800;font-size:40px;letter-spacing:.06em">CERTIFIEDCOLLISIONSA.COM</div>
 <div style="font-family:B;font-weight:800;font-size:30px;letter-spacing:.3em;margin-top:18px;opacity:.85">BANDERA · HUEBNER · KIRBY</div>
@@ -127,13 +128,24 @@ for i, (cid, a, b) in enumerate(items, 1):
                   f"setpts=PTS+{a:.3f}/TB[o{i}]")
     nxt = f"[v{i}]"
     chains.append(f"{last}[o{i}]overlay=0:0:eof_action=pass{nxt}"); last = nxt
-# audio: silence except Bruce's bark on the AI clip (add a trending sound in Instagram on top)
+# audio: British documentary narration + Bruce's bark (music: add a soft trending sound in Instagram)
+# vo.mp3 lines (s): 0-5.72 intro | 6.38-10.28 question | 10.78-14.60 opinion | 15.24-15.92 total loss
+#                   16.62-18.64 farewell | 19.28-23.94 closer. The closer moves onto the end card, after the bark.
 bark_at = starts["f"] + (BARK_AT_AI - AI_T0)
-inputs += ["-f", "lavfi", "-t", f"{DUR}", "-i", "anullsrc=r=48000:cl=stereo", "-i", f"{M}/bark.mp3"]
+VO_A = (0.0, 19.0, 0.3)               # (from, to, place at) narration up to "bids it farewell"
+VO_B = (19.05, 24.16, END_START + 0.25)  # "Can we fix yours? ... Bruce will be supervising."
+inputs += ["-f", "lavfi", "-t", f"{DUR}", "-i", "anullsrc=r=48000:cl=stereo", "-i", f"{M}/bark.mp3", "-i", f"{M}/vo.mp3"]
 na = len(items) + 1
+ms = lambda s: int(round(s * 1000))
 chains.append(f"[{na + 1}]atrim=0:0.62,afade=t=out:st=0.55:d=0.07,aresample=48000,aformat=channel_layouts=stereo,"
-              f"volume=1.6,adelay={int(bark_at * 1000)}|{int(bark_at * 1000)}[bk];[{na}][bk]amix=inputs=2:duration=first:normalize=0[aout]")
+              f"volume=1.1,adelay={ms(bark_at)}|{ms(bark_at)}[bk]")
+chains.append(f"[{na + 2}]aresample=48000,aformat=channel_layouts=stereo,asplit=2[va][vb]")
+chains.append(f"[va]atrim={VO_A[0]}:{VO_A[1]},asetpts=PTS-STARTPTS,afade=t=out:st={VO_A[1] - VO_A[0] - 0.05}:d=0.05,"
+              f"adelay={ms(VO_A[2])}|{ms(VO_A[2])}[voa]")
+chains.append(f"[vb]atrim={VO_B[0]}:{VO_B[1]},asetpts=PTS-STARTPTS,adelay={ms(VO_B[2])}|{ms(VO_B[2])}[vob]")
+chains.append(f"[{na}][voa][vob][bk]amix=inputs=4:duration=first:normalize=0,"
+              f"loudnorm=I=-15:TP=-2:LRA=9,alimiter=limit=0.8:level=false[aout]")
 run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains), "-map", last,
-     "-map", "[aout]", "-t", f"{DUR}", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p",
+     "-map", "[aout]", "-t", f"{DUR}", "-ar", "48000", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p",
      "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", OUT])
 print("built", OUT, DUR, "s")
