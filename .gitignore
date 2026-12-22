@@ -1,3 +1,5 @@
 node_modules/
 out/
 .env
+public/santa/graded.mp4
+public/santa/mix.wav
