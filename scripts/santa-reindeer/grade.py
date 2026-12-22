@@ -1,7 +1,7 @@
-"""Grade pass for the SantaReindeer spot: plate blur, relight, bloom, nose glow, snow.
+"""Grade pass for the SantaReindeer spot: logo plate over the real plate, relight, bloom, nose glow, snow.
 usage: grade.py <src_dir> <out_dir> [shot index | all] [frame step]
 <src_dir>/<clip>/%04d.jpg are native 720x1280 frames extracted per clip."""
-import sys, os, cv2, numpy as np
+import sys, os, json, cv2, numpy as np
 SRC, OUT = sys.argv[1], sys.argv[2]
 which = sys.argv[3] if len(sys.argv) > 3 else 'all'
 STEP = int(sys.argv[4]) if len(sys.argv) > 4 else 1
@@ -19,61 +19,66 @@ SHOTS = [
  (11.0, 12.0, 's1', 40, 64, 'lin', 1.55, .33, .66),
  (12.0, 13.0, 's2', 46, 76, 'lin', 1.25, .55, .8),
  (13.0, 14.0, 's8', 42, 80, 'lin', 1.00, .5, .6),
- (14.0, 19.5, 's9', 4, 168, 'lin', 1.00, .5, .5),
+ (14.0, 19.5, 's9', 4, 168, 'lin', 1.10, .5, 1.0),
 ]
-# plate keyframes, in 360x640 space: frame: cx, cy, w, h, angle
-PL = {
- 's2': {28:(178,740,170,64,-2),34:(178,668,168,64,-2),37:(178,638,165,64,-2),43:(180,603,152,64,-3),49:(184,572,148,64,-3),55:(184,542,142,64,-4),61:(184,522,139,62,-4),67:(184,499,134,62,-4),70:(184,476,131,62,-4),72:(184,467,130,62,-4),74:(184,458,128,62,-4),78:(184,441,126,62,-4)},
- 's3': {1:(-8,118,205,120,2),8:(-2,132,195,115,2),15:(12,158,185,106,2),22:(38,200,165,90,2),29:(67,242,132,76,2),36:(84,278,118,68,2),43:(101,304,108,58,2),50:(115,324,98,55,2),57:(126,342,92,50,2),64:(144,355,85,48,2),71:(159,361,80,44,2),78:(169,372,75,42,2),84:(174,378,72,41,2)},
- 's7': {1:(211,368,46,38,-8),9:(206,356,44,38,-8),17:(199,343,44,38,-8),25:(192,331,44,36,-8),33:(190,319,44,38,-8),41:(178,309,46,38,-8),49:(167,296,50,40,-8),57:(161,282,56,46,-9),65:(150,278,68,50,-10),73:(135,271,80,58,-10),81:(124,276,108,74,-11),89:(100,281,140,94,-12)},
- 's8': {24:(345,690,112,52,-3),29:(318,618,110,54,-3),36:(298,571,96,52,-3),43:(285,547,90,50,-3),50:(270,530,86,48,-3),57:(254,511,80,44,-3),64:(244,498,76,43,-2),71:(237,491,74,42,-2),78:(235,486,72,40,-2),84:(234,483,71,40,-2)},
- 's9': {1:(78,547,88,48,3),16:(121,530,82,40,1),31:(154,493,76,38,0),46:(172,470,70,36,0),61:(189,446,62,34,0),76:(183,429,56,32,0),91:(176,408,52,30,0),106:(178,402,50,29,0),121:(179,402,48,28,0),136:(181,403,46,28,0),151:(182,399,45,28,0),166:(184,386,45,28,0),179:(184,384,45,28,0)},
-}
-def plate(clip, f):
-    if clip not in PL: return None
-    k = sorted(PL[clip])
-    if f < k[0]: return None
-    a = np.array([PL[clip][i] for i in k], float)
-    return [np.interp(f, k, a[:, j]) for j in range(5)]
-def snap(im, p, area=1.0):
-    """Recentre a keyframed box on the bright, unsaturated plate inside the dark grille."""
-    cx, cy, w, h = [v*2 for v in p[:4]]
-    x0, y0 = int(max(cx-w*.95, 0)), int(max(cy-h*1.15, 0)); x1, y1 = int(min(cx+w*.95, 720)), int(min(cy+h*1.15, 1280))
-    r = cv2.GaussianBlur(im[y0:y1, x0:x1], (0,0), 1.2)
-    if r.size == 0: return p
-    mx, mn = r.max(2).astype(int), r.min(2).astype(int)
-    m = ((mx > 95) & (mx-mn < 70)).astype(np.uint8)
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9,15), np.uint8))
-    n, _, st, _ = cv2.connectedComponentsWithStats(m)
-    best = [(st[i,4], i) for i in range(1, n) if .5*w < st[i,2] < 1.25*w and .45*h < st[i,3] < 1.4*h]
-    if not best: return p
-    i = max(best)[1]
-    q = list(p); q[0] = (x0+st[i,0]+st[i,2]/2)/2; q[1] = (y0+st[i,1]+st[i,3]/2)/2
-    return q
-_c = {}
+# plate corners per clip and native frame, from track_plate.py
+HERE = os.path.dirname(os.path.abspath(__file__))
+TR = {c: {int(k): np.float32(v[0]) for k, v in r.items()} for c, r in json.load(open(f'{HERE}/plate_track.json')).items()}
+def grow(q, k): return (q-q.mean(0))*k+q.mean(0)
+def make_plate():
+    """Black plate, thin chrome edge, official bolted logo. Premultiplied BGRA, 0..1, as a mip chain."""
+    w, h = 1440, 720
+    m = np.zeros((h, w), np.uint8); r = 62
+    cv2.rectangle(m, (r,0), (w-r,h), 255, -1); cv2.rectangle(m, (0,r), (w,h-r), 255, -1)
+    for c in ((r,r),(w-r-1,r),(r,h-r-1),(w-r-1,h-r-1)): cv2.circle(m, c, r, 255, -1)
+    inner = cv2.erode(cv2.copyMakeBorder(m, 1,1,1,1, cv2.BORDER_CONSTANT), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (29,29)))[1:-1,1:-1]
+    Y, X = np.mgrid[0:h, 0:w].astype(np.float32)
+    face = .030+.030*(1-Y/h)+.035*np.exp(-(((X*.8+Y)-560)/170)**2)
+    edge = .50+.32*np.cos(X/w*9+Y/h*4)
+    a = inner[..., None]/255.
+    t = (face[..., None]*np.float32([1.08,1.0,.98]))*a+(edge[..., None]*np.float32([1.03,1.0,.97]))*(1-a)
+    lg = cv2.imread(f'{HERE}/../../public/santa/logo.png', -1)[24:386, 24:778]
+    lw = 1250; lh = int(lw*lg.shape[0]/lg.shape[1]); lg = cv2.resize(lg, (lw, lh), interpolation=cv2.INTER_CUBIC).astype(np.float32)/255
+    x0, y0 = (w-lw)//2, (h-lh)//2; la = lg[..., 3:]
+    t[y0:y0+lh, x0:x0+lw] = t[y0:y0+lh, x0:x0+lw]*(1-la)+np.clip(lg[..., :3]*1.12, 0, 1)*la
+    al = m[..., None]/255.
+    t = cv2.copyMakeBorder(np.dstack([t*al, al]).astype(np.float32), 16,16,16,16, cv2.BORDER_CONSTANT)
+    return [t]+[cv2.resize(t, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) for k in (.5, .25, .125)]
+PLATE = make_plate()
+def nose_mask(im):
+    f = im.astype(np.int16); m = ((f[...,2]-f[...,1] > 70) & (f[...,2]-f[...,0] > 70) & (f[...,2] > 105)).astype(np.uint8)*255
+    m = cv2.morphologyEx(cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5,5), np.uint8)), cv2.MORPH_CLOSE, np.ones((9,9), np.uint8))
+    return cv2.GaussianBlur(m, (0,0), 1.2).astype(np.float32)/255
+_c = {}; _n = {}
 def native(clip, f):
     f = max(1, min(f, len(os.listdir(f'{SRC}/{clip}'))))
     if (clip, f) in _c: return _c[clip, f]
+    if len(_c) > 40: _c.clear(); _n.clear()
     im = cv2.imread(f'{SRC}/{clip}/{f:04d}.jpg')
-    p = plate(clip, f)
-    if p and (clip in ('s8', 's9') or (clip == 's2' and f >= 46)): p = snap(im, p)
-    if p:
-        cx, cy, w, h, ang = p[0]*2, p[1]*2, p[2]*2, p[3]*2, p[4]
-        m = np.zeros(im.shape[:2], np.uint8)
-        box = cv2.boxPoints(((cx, cy), (w*1.13+6, h*1.18+6), ang)).astype(np.int32)
-        cv2.fillConvexPoly(m, box, 255)
-        # destroy the characters first (average to a few cells), then smooth
-        s = max(int(w/3.2), 8)
-        x0, x1, y0, y1 = [int(v) for v in (max(cx-w,0), min(cx+w,720), max(cy-w,0), min(cy+w,1280))]
-        if x1 > x0+4 and y1 > y0+4:
-            roi = im[y0:y1, x0:x1]
-            pm = cv2.resize(roi, (max((x1-x0)//s,1), max((y1-y0)//s,1)), interpolation=cv2.INTER_AREA)
-            bl = cv2.GaussianBlur(cv2.resize(pm, (x1-x0, y1-y0), interpolation=cv2.INTER_CUBIC), (0,0), s/2.5)
-            a = cv2.GaussianBlur(m, (0,0), 2.5)[y0:y1, x0:x1, None]/255.
-            im[y0:y1, x0:x1] = (roi*(1-a)+bl*a).astype(np.uint8)
-    if len(_c) > 40: _c.clear()
+    if f in TR.get(clip, {}):   # wipe the real plate to black before anything else touches the frame
+        nm = nose_mask(im) if clip in ('s2','s8','s9') else np.zeros(im.shape[:2], np.float32)
+        w = np.zeros(im.shape[:2], np.uint8); cv2.fillConvexPoly(w, np.round(grow(TR[clip][f], 1.035)).astype(np.int32), 255, cv2.LINE_AA)
+        k = (w/255.*(1-nm))[..., None]; im = (im*(1-k)+np.float32([12,11,11])*k).astype(np.uint8); _n[clip, f] = nm
     _c[clip, f] = im
     return im
+def new_plate(clip, ks, A):
+    """The new plate as seen in the output frame, averaged over the same source frames as the footage."""
+    out = np.zeros((H, W, 4), np.float32); hit = False
+    A3 = np.vstack([A, [0,0,1]]).astype(np.float64)
+    tr = TR.get(clip, {})
+    ts = [ks[0]] if len(ks) == 1 else np.linspace(ks[0]-.4, ks[-1]+.4, 6*len(ks))   # sub-frames give smooth motion blur
+    for tt in ts:
+        f = int(round(tt))
+        if f not in tr: continue
+        f2 = f+(1 if tt > f else -1); u = abs(tt-f)
+        c4 = tr[f]*(1-u)+tr[f2]*u if f2 in tr else tr[f]
+        q = cv2.perspectiveTransform(grow(c4, 1.055)[None].astype(np.float32), A3)[0].astype(np.float32); hit = True
+        wd = np.linalg.norm(q[1]-q[0]); lv = int(np.clip(np.floor(np.log2(1440/max(wd, 1))), 0, 3)); t = PLATE[lv]; k = .5**lv
+        src = np.float32([(16,16),(1456,16),(1456,736),(16,736)])*k-.5*(1-k)
+        p = cv2.warpPerspective(t, cv2.getPerspectiveTransform(src, q), (W, H), flags=cv2.INTER_LINEAR)
+        native(clip, f); nm = cv2.warpAffine(_n[clip, f], A, (W, H))
+        out += p*(1-nm)[..., None]
+    return out/len(ts) if hit else None
 # antler outline at clip s1 frame 52 (native px), moved by two tracked points: tip and base
 ANT = np.float32([(300,385),(276,388),(239,422),(228,449),(239,518),(234,552),(180,545),(164,571),(175,606),(148,603),(146,636),(180,673),(190,700),(164,740),(212,806),(214,913),(223,1020),(239,1082),(310,1094),(324,1020),(328,806),(330,721),(319,646),(310,486)])
 AK = {1:(-40,365,-45,700),8:(16,372,11,735),14:(66,385,60,767),20:(123,385,117,809),28:(187,388,180,850),36:(244,397,244,932),44:(284,395,293,1020),52:(300,385,310,1094),60:(277,379,281,1105),66:(224,390,221,1046)}
@@ -132,7 +137,8 @@ def render(si):
         ox, oy = sh*np.sin(T*71), sh*np.cos(T*83)
         s = 1.5*z
         tx = -(zx*W*z-zx*W)+ox; ty = -(zy*H*z-zy*H)+oy
-        x = cv2.warpAffine(d, np.float32([[s,0,tx],[0,s,ty]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+        A = np.float32([[s,0,tx],[0,s,ty]])
+        x = cv2.warpAffine(d, A, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
         x = np.clip(x+.55*(x-cv2.GaussianBlur(x, (0,0), 2.2)), 0, 255)
         nx = nose_xy(x) if clip in ('s2','s8','s9') else None
         x /= 255
@@ -170,6 +176,8 @@ def render(si):
             fur = (np.power(fur, 1.4)*1.45)*np.float32([.80,.96,1.12])
             y = y*(1-am)+fur*am
         y = y*(1-hi)+np.clip(x*np.float32([1.08,1.0,.95]), 0, 1.1)*hi
+        np_ = new_plate(clip, ks, A)
+        if np_ is not None: y = y*(1-np_[..., 3:])+np_[..., :3]*(.82 if clip in ('s3','s7') else .78)
         lights = np.clip(L-.78, 0, 1)*4*np.clip(1-(yy/H-.72)*5, 0, 1)
         bloom = blur4(lights, 16)*.42+blur4(lights, 70)*.50
         q = cv2.resize(lights, (W//4, H//4), interpolation=cv2.INTER_AREA)

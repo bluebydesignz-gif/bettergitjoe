@@ -6,7 +6,6 @@ import gsap from 'gsap';
 const RED = '#E01B22';
 const COND = 'SantaCond';
 const BODY = 'SantaBody';
-const SERIF = 'SantaSerif';
 const f = (n: string) => staticFile(`santa/${n}`);
 
 const handle = delayRender('fonts');
@@ -15,7 +14,6 @@ Promise.all(
     new FontFace(COND, `url(${f('barlow-condensed-latin-900-normal.woff2')})`, {weight: '900'}),
     new FontFace(BODY, `url(${f('barlow-latin-800-normal.woff2')})`, {weight: '800'}),
     new FontFace(BODY, `url(${f('barlow-latin-900-normal.woff2')})`, {weight: '900'}),
-    new FontFace(SERIF, `url(${f('instrument-serif-latin-400-italic.woff2')})`, {style: 'italic'}),
   ].map((face) => face.load().then((l) => document.fonts.add(l))),
 ).then(() => continueRender(handle));
 
@@ -31,7 +29,7 @@ type P = {
   at: number;
   end: number;
   size: number;
-  font?: 'cond' | 'serif';
+  font?: 'cond' | 'body';
   mode?: 'slam' | 'rise' | 'left' | 'right';
   children: React.ReactNode;
   color?: string;
@@ -55,12 +53,11 @@ const Line: React.FC<P> = ({at, end, size, font = 'cond', mode = 'rise', childre
   return (
     <div
       style={{
-        fontFamily: font === 'cond' ? COND : SERIF,
-        fontWeight: font === 'cond' ? 900 : 400,
-        fontStyle: font === 'cond' ? 'normal' : 'italic',
+        fontFamily: font === 'cond' ? COND : BODY,
+        fontWeight: font === 'cond' ? 900 : 800,
         fontSize: size,
-        lineHeight: font === 'cond' ? 0.88 : 1.02,
-        letterSpacing: font === 'cond' ? '-0.01em' : 0,
+        lineHeight: font === 'cond' ? 0.88 : 1.12,
+        letterSpacing: font === 'cond' ? '-0.01em' : '0.05em',
         color,
         textShadow: SHADOW,
         whiteSpace: 'nowrap',
@@ -133,14 +130,14 @@ const Cta: React.FC = () => {
   const ring = clamp((t - 18.02) / 0.7);
   const shine = ((t - 17.2) % 1.1) / 0.7;
   return (
-    <div style={{position: 'absolute', top: 1195, left: 0, right: 0, textAlign: 'center', opacity: fade, color: '#fff', textShadow: SHADOW}}>
-      <div style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 66, lineHeight: 1, opacity: o(0), transform: `translateY(${(1 - e(0)) * 50}px)`}}>
-        Visit our website for a
+    <div style={{position: 'absolute', top: 1268, left: 0, right: 0, textAlign: 'center', opacity: fade, color: '#fff', textShadow: SHADOW}}>
+      <div style={{fontFamily: BODY, fontWeight: 800, letterSpacing: '0.05em', fontSize: 50, lineHeight: 1.2, opacity: o(0), transform: `translateY(${(1 - e(0)) * 50}px)`}}>
+        VISIT OUR WEBSITE FOR A
       </div>
-      <div style={{fontFamily: COND, fontWeight: 900, fontSize: 160, lineHeight: 0.92, marginTop: 4, opacity: o(0.12), transform: `scale(${1 + (1 - e(0.12)) * 0.5})`}}>
+      <div style={{fontFamily: COND, fontWeight: 900, fontSize: 150, lineHeight: 0.92, marginTop: 4, opacity: o(0.12), transform: `scale(${1 + (1 - e(0.12)) * 0.5})`}}>
         FREE ESTIMATE
       </div>
-      <div style={{position: 'relative', display: 'inline-block', marginTop: 22, opacity: o(0.3), transform: `scale(${(0.6 + 0.4 * e(0.3)) * (1 - press * 0.07)})`}}>
+      <div style={{position: 'relative', display: 'inline-block', marginTop: 14, opacity: o(0.3), transform: `scale(${(0.6 + 0.4 * e(0.3)) * (1 - press * 0.07)})`}}>
         {ring > 0 && ring < 1 ? (
           <div style={{position: 'absolute', inset: -ring * 60, borderRadius: 999, border: `6px solid rgba(255,255,255,${0.8 * (1 - ring)})`}} />
         ) : null}
@@ -149,7 +146,7 @@ const Cta: React.FC = () => {
             position: 'relative',
             overflow: 'hidden',
             borderRadius: 999,
-            padding: '30px 46px',
+            padding: '26px 46px',
             fontFamily: BODY,
             fontWeight: 900,
             fontSize: 49,
@@ -166,7 +163,7 @@ const Cta: React.FC = () => {
           ) : null}
         </div>
       </div>
-      <div style={{fontFamily: BODY, fontWeight: 800, fontSize: 43, marginTop: 24, opacity: o(0.45)}}>7240 Bandera Rd · 210-879-4601</div>
+      <div style={{fontFamily: BODY, fontWeight: 800, fontSize: 43, marginTop: 18, opacity: o(0.45)}}>7240 Bandera Rd · 210-879-4601</div>
     </div>
   );
 };
@@ -179,13 +176,13 @@ export const SantaReindeer: React.FC = () => (
 
     <Veil from={0.4} to={2} side="bottom" h={1000} />
     <Block top={1290}>
-      <Line at={0.2} end={2} size={128} font="serif" mode="left">Even Santa</Line>
+      <Line at={0.2} end={2} size={98} font="body" mode="left">EVEN SANTA</Line>
       <Line at={1.33} end={2} size={250} mode="slam">KNOWS</Line>
     </Block>
 
     <Veil from={2} to={4} side="top" h={900} />
     <Block top={400}>
-      <Line at={2.12} end={4} size={122} font="serif" mode="rise">his most trusted</Line>
+      <Line at={2.12} end={4} size={80} font="body" mode="rise">HIS MOST TRUSTED</Line>
       <Line at={3.14} end={4} size={256} mode="slam">REINDEER</Line>
     </Block>
 
@@ -193,13 +190,13 @@ export const SantaReindeer: React.FC = () => (
     <Block top={1130}>
       <Line at={4.0} end={4.78} size={184} mode="left">ONLY GOES TO</Line>
       <Line at={4.8} end={5.38} size={264} mode="slam">ONE SHOP</Line>
-      <Line at={5.4} end={6.95} size={128} font="serif" mode="right">on the</Line>
+      <Line at={5.4} end={6.95} size={92} font="body" mode="right">ON THE</Line>
       <Line at={5.6} end={6.95} size={226} mode="slam">NORTHSIDE</Line>
     </Block>
 
     <Veil from={7} to={9} side="bottom" h={900} a={0.6} />
     <Block top={1130}>
-      <Line at={6.98} end={9} size={112} font="serif" mode="rise">Certified Collision</Line>
+      <Line at={6.98} end={9} size={72} font="body" mode="rise">CERTIFIED COLLISION</Line>
       <Line at={8.22} end={9} size={268} mode="slam">BANDERA</Line>
     </Block>
 
@@ -216,10 +213,10 @@ export const SantaReindeer: React.FC = () => (
       <Line at={13} end={14} size={450} mode="slam">HO!</Line>
     </Block>
 
-    <Veil from={16.3} to={20} side="bottom" h={1000} a={0.75} />
-    <Block top={445}>
-      <Line at={14.05} end={16.45} size={118} mode="rise">NOW THAT'S SOME</Line>
-      <Line at={15.1} end={16.45} size={176} font="serif" mode="slam">holiday magic</Line>
+    <Veil from={16.3} to={20} side="bottom" h={760} a={0.8} />
+    <Block top={425}>
+      <Line at={14.05} end={16.45} size={82} font="body" mode="rise">NOW THAT'S SOME</Line>
+      <Line at={15.1} end={16.45} size={170} mode="slam">HOLIDAY MAGIC</Line>
     </Block>
     <Cta />
     <Logo />
